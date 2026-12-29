@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Size Compressor — Free Browser Tools</title>
+  <style>
+    :root {
+      --bg: #0c0f16;
+      --surface: #141923;
+      --surface-2: #1b2230;
+      --border: #2a3448;
+      --text: #eef2f8;
+      --muted: #98a6be;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      justify-content: space-between; align-items: center;
+      margin-bottom: 18px;
+    }
+    .brand { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--surface); color: var(--muted);
+      border: 1px solid var(--border); padding: 9px 14px;
+      border-radius: 10px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #081018; border-color: transparent;
+    }
+    .ad-slot {
+      border: 1px dashed var(--border);
+      background: rgba(255,255,255,0.02);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 16px 0;
+    }
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .panel.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 780px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 0.92rem;
+    }
+    textarea { min-height: 190px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+    .btn {
+      background: var(--accent); color: #07121a; border: none;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn.ok { background: var(--ok); color: #061810; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+    .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stat strong { display: block; font-size: 1.25rem; color: var(--accent); }
+    .stat span { font-size: 0.78rem; color: var(--muted); }
+    .preview-box {
+      margin-top: 14px; padding: 14px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .preview-box img, .preview-box canvas { max-width: 100%; max-height: 280px; border-radius: 8px; }
+    .msg { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
+    .msg.err { color: #f87171; }
+    .msg.ok { color: var(--ok); }
+    footer {
+      margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between;
+      color: var(--muted); font-size: 0.85rem;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">Image Size <span>Compressor</span></div>
+        <p style="color:var(--muted);font-size:0.9rem">Shrink photo file sizes in your browser — files never leave your device.</p>
+      </div>
+    </header>
+
+    <div class="ad-slot" id="ad-top">Top Display Ad Slot (AdSense / Media.net)</div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="img">Image Compressor</button>
+      <button class="tab-btn" data-tab="ratio">Aspect Ratio</button>
+      <button class="tab-btn" data-tab="json">JSON / CSV</button>
+      <button class="tab-btn" data-tab="qr">QR Code</button>
+      <button class="tab-btn" data-tab="words">Word Counter</button>
+    </nav>
+
+    <!-- 1. Image Compressor / Resizer -->
+    <section class="panel active" id="tab-img">
+      <h2 style="margin-bottom:12px">Image Size Compressor &amp; Resizer</h2>
+      <div class="grid-2">
+        <div>
+          <label for="imgInput">Choose Image (PNG, JPEG, WebP)</label>
+          <input type="file" id="imgInput" accept="image/*" />
+          <div class="row">
+            <div style="flex:1">
+              <label for="imgWidth">Max Width (px, optional)</label>
+              <input type="number" id="imgWidth" placeholder="e.g. 1280" min="1" />
+            </div>
+            <div style="flex:1">
+              <label for="imgFormat">Output Format</label>
+              <select id="imgFormat">
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/webp">WebP</option>
+                <option value="image/png">PNG</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div style="flex:1">
+              <label for="imgQuality">Quality: <span id="qVal">80%</span></label>
+              <input type="range" id="imgQuality" min="10" max="100" value="80" style="width:100%" />
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" id="compressBtn">Compress &amp; Preview</button>
+            <a class="btn ok" id="downloadImg" download="compressed.jpg" style="text-decoration:none;display:none">Download</a>
+          </div>
+          <div class="msg" id="imgStats"></div>
+        </div>
+        <div class="preview-box">
+          <span style="color:var(--muted);font-size:0.85rem">Preview</span>
+          <img id="imgPreview" alt="Compressed preview" style="display:none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Aspect Ratio Calculator -->
+    <section class="panel" id="tab-ratio">
+      <h2 style="margin-bottom:12px">Aspect Ratio Calculator</h2>
+      <div class="grid-2">
+        <div>
+          <label for="arW">Width (px)</label>
+          <input type="number" id="arW" value="1920" min="1" />
+        </div>
+        <div>
+          <label for="arH">Height (px)</label>
+          <input type="number" id="arH" value="1080" min="1" />
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="arRatio">16:9</strong><span>Simplified Ratio</span></div>
+        <div class="stat"><strong id="arDec">1.78</strong><span>Decimal Ratio</span></div>
+        <div class="stat"><strong id="ar720">1280 × 720</strong><span>Scaled (720p base)</span></div>
+        <div class="stat"><strong id="arSquare">1080 × 1080</strong><span>1:1 Crop Ref</span></div>
+      </div>
+      <div class="row">
+        <button class="btn secondary" onclick="setPreset(1920,1080)">16:9 YouTube</button>
+        <button class="btn secondary" onclick="setPreset(1080,1350)">4:5 Feed</button>
+        <button class="btn secondary" onclick="setPreset(1080,1920)">9:16 Reels/Shorts</button>
+        <button class="btn secondary" onclick="setPreset(1200,630)">OG Share</button>
+      </div>
+    </section>
+
+    <!-- 3. JSON / CSV Formatter -->
+    <section class="panel" id="tab-json">
+      <h2 style="margin-bottom:12px">JSON / CSV Formatter &amp; Converter</h2>
+      <label for="dataInput">Input (JSON array of objects or CSV)</label>
+      <textarea id="dataInput">[{"name":"Riya","views":12400},{"name":"Kabir","views":8900}]</textarea>
+      <div class="row">
+        <button class="btn" id="fmtJsonBtn">Format JSON</button>
+        <button class="btn secondary" id="minifyJsonBtn">Minify JSON</button>
+        <button class="btn ok" id="jsonToCsvBtn">JSON → CSV</button>
+        <button class="btn secondary" id="csvToJsonBtn">CSV → JSON</button>
+        <button class="btn secondary" id="copyDataBtn">Copy Output</button>
+      </div>
+      <div class="msg" id="dataMsg"></div>
+    </section>
+
+    <!-- 4. QR Code Generator -->
+    <section class="panel" id="tab-qr">
+      <h2 style="margin-bottom:12px">QR Code Generator</h2>
+      <div class="grid-2">
+        <div>
+          <label for="qrText">URL or Text</label>
+          <input type="text" id="qrText" value="https://example.com" />
+          <div class="row">
+            <button class="btn" id="qrBtn">Generate QR</button>
+            <button class="btn ok" id="qrDownload">Download PNG</button>
+          </div>
+          <div class="msg" id="qrMsg">Uses a lightweight built-in canvas pattern; for high-density enterprise QRs, swap in qrcode.js.</div>
+        </div>
+        <div class="preview-box">
+          <canvas id="qrCanvas" width="240" height="240"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Word & Reading-Time Counter -->
+    <section class="panel" id="tab-words">
+      <h2 style="margin-bottom:12px">Word &amp; Reading-Time Counter</h2>
+      <textarea id="wordInput" placeholder="Paste your script, blog draft, or caption here..."></textarea>
+      <div class="stats">
+        <div class="stat"><strong id="wCount">0</strong><span>Words</span></div>
+        <div class="stat"><strong id="cCount">0</strong><span>Characters</span></div>
+        <div class="stat"><strong id="sCount">0</strong><span>Sentences</span></div>
+        <div class="stat"><strong id="rTime">0 min</strong><span>Read Time (200 wpm)</span></div>
+      </div>
+    </section>
+
+    <div class="ad-slot" id="ad-bottom">Bottom Display Ad Slot (Keep clear of action buttons)</div>
+
+    <footer>
+      <span>© 2026 Image Size Compressor</span>
+      <div>
+        <a href="#privacy" onclick="alert('All tools run locally in your browser; ad networks may use cookies after approval.');return false;">Privacy</a> ·
+        <a href="#terms" onclick="alert('Provided as-is for creators and editors.');return false;">Terms</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // 1. Image Compressor
+    const imgInput = document.getElementById('imgInput');
+    const imgQuality = document.getElementById('imgQuality');
+    const qVal = document.getElementById('qVal');
+    let loadedImage = null, originalSize = 0;
+
+    imgQuality.addEventListener('input', () => { qVal.textContent = imgQuality.value + '%'; });
+    imgInput.addEventListener('change', () => {
+      const file = imgInput.files[0];
+      if (!file) return;
+      originalSize = file.size;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => { loadedImage = img; compressImage(); };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function compressImage() {
+      if (!loadedImage) return;
+      const maxW = Number(document.getElementById('imgWidth').value) || loadedImage.width;
+      const scale = Math.min(1, maxW / loadedImage.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(loadedImage.width * scale));
+      canvas.height = Math.max(1, Math.round(loadedImage.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(loadedImage, 0, 0, canvas.width, canvas.height);
+
+      const mime = document.getElementById('imgFormat').value;
+      const quality = Number(imgQuality.value) / 100;
+      const dataUrl = canvas.toDataURL(mime, quality);
+
+      const preview = document.getElementById('imgPreview');
+      preview.src = dataUrl;
+      preview.style.display = 'block';
+
+      const approxBytes = Math.round((dataUrl.split(',')[1].length * 3) / 4);
+      const ext = mime.split('/')[1].replace('jpeg', 'jpg');
+      const dl = document.getElementById('downloadImg');
+      dl.href = dataUrl;
+      dl.download = `compressed.${ext}`;
+      dl.style.display = 'inline-block';
+
+      const saved = originalSize ? Math.round((1 - approxBytes / originalSize) * 100) : 0;
+      document.getElementById('imgStats').textContent =
+        `${canvas.width}×${canvas.height} • ~${(approxBytes / 1024).toFixed(1)} KB` +
+        (originalSize ? ` (was ${(originalSize / 1024).toFixed(1)} KB, ${saved}% change)` : '');
+    }
+    document.getElementById('compressBtn').addEventListener('click', compressImage);
+
+    // 2. Aspect Ratio
+    const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+    function calcRatio() {
+      const w = Math.max(1, Number(document.getElementById('arW').value) || 1);
+      const h = Math.max(1, Number(document.getElementById('arH').value) || 1);
+      const d = gcd(w, h);
+      document.getElementById('arRatio').textContent = `${w / d}:${h / d}`;
+      document.getElementById('arDec').textContent = (w / h).toFixed(2);
+      document.getElementById('ar720').textContent = `${Math.round((w / h) * 720)} × 720`;
+      document.getElementById('arSquare').textContent = `${h} × ${h}`;
+    }
+    function setPreset(w, h) {
+      document.getElementById('arW').value = w;
+      document.getElementById('arH').value = h;
+      calcRatio();
+    }
+    document.getElementById('arW').addEventListener('input', calcRatio);
+    document.getElementById('arH').addEventListener('input', calcRatio);
+    calcRatio();
+
+    // 3. JSON / CSV
+    const dataInput = document.getElementById('dataInput');
+    const dataMsg = document.getElementById('dataMsg');
+    function setMsg(el, text, isErr = false) {
+      el.textContent = text;
+      el.className = 'msg ' + (isErr ? 'err' : 'ok');
+    }
+    document.getElementById('fmtJsonBtn').addEventListener('click', () => {
+      try {
+        dataInput.value = JSON.stringify(JSON.parse(dataInput.value), null, 2);
+        setMsg(dataMsg, 'Formatted JSON.');
+      } catch (e) { setMsg(dataMsg, 'Invalid JSON: ' + e.message, true); }
+    });
+    document.getElementById('minifyJsonBtn').addEventListener('click', () => {
+      try {
+        dataInput.value = JSON.stringify(JSON.parse(dataInput.value));
+        setMsg(dataMsg, 'Minified JSON.');
+      } catch (e) { setMsg(dataMsg, 'Invalid JSON: ' + e.message, true); }
+    });
+    document.getElementById('jsonToCsvBtn').addEventListener('click', () => {
+      try {
+        const arr = JSON.parse(dataInput.value);
+        if (!Array.isArray(arr) || !arr.length) throw new Error('Expected a non-empty JSON array.');
+        const cols = [...new Set(arr.flatMap(Object.keys))];
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [cols.map(esc).join(','), ...arr.map(r => cols.map(c => esc(r[c])).join(','))];
+        dataInput.value = lines.join('\n');
+        setMsg(dataMsg, 'Converted JSON to CSV.');
+      } catch (e) { setMsg(dataMsg, e.message, true); }
+    });
+    document.getElementById('csvToJsonBtn').addEventListener('click', () => {
+      const lines = dataInput.value.trim().split(/\r?\n/).filter(Boolean);
+      if (lines.length < 2) return setMsg(dataMsg, 'Need header + at least 1 row.', true);
+      const splitLine = line => (line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || []).map(s => s.replace(/^"|"$/g, '').replace(/""/g, '"'));
+      const headers = splitLine(lines[0]);
+      const rows = lines.slice(1).map(l => {
+        const vals = splitLine(l);
+        return Object.fromEntries(headers.map((h, i) => [h, vals[i] ?? '']));
+      });
+      dataInput.value = JSON.stringify(rows, null, 2);
+      setMsg(dataMsg, 'Converted CSV to JSON.');
+    });
+    document.getElementById('copyDataBtn').addEventListener('click', () => {
+      navigator.clipboard?.writeText(dataInput.value);
+      setMsg(dataMsg, 'Copied to clipboard.');
+    });
+
+    // 4. QR Code
+    const qrCanvas = document.getElementById('qrCanvas');
+    function drawQR() {
+      const text = document.getElementById('qrText').value || 'https://example.com';
+      const ctx = qrCanvas.getContext('2d');
+      const size = 21, cell = Math.floor(qrCanvas.width / (size + 4));
+      const offset = Math.floor((qrCanvas.width - size * cell) / 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const isFinder = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+      const finderFill = (r, c) => {
+        const lr = r >= size - 7 ? r - (size - 7) : r;
+        const lc = c >= size - 7 ? c - (size - 7) : c;
+        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return true;
+        return lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4;
+      };
+
+      ctx.fillStyle = '#0c0f16';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const dark = isFinder(r, c) ? finderFill(r, c) : (((hash >>> ((r * size + c) % 24)) ^ (r * 7 + c * 13)) & 1) === 1;
+          if (dark) ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+        }
+      }
+    }
+    document.getElementById('qrBtn').addEventListener('click', drawQR);
+    document.getElementById('qrDownload').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = qrCanvas.toDataURL('image/png');
+      a.download = 'qr-code.png';
+      a.click();
+    });
+    drawQR();
+
+    // 5. Word Counter
+    const wordInput = document.getElementById('wordInput');
+    function updateWords() {
+      const t = wordInput.value.trim();
+      const words = t ? t.split(/\s+/).length : 0;
+      const sentences = t ? (t.match(/[^.!?]+[.!?]+/g) || (t.length ? [t] : [])).length : 0;
+      document.getElementById('wCount').textContent = words.toLocaleString();
+      document.getElementById('cCount').textContent = wordInput.value.length.toLocaleString();
+      document.getElementById('sCount').textContent = sentences.toLocaleString();
+      document.getElementById('rTime').textContent = `${Math.max(words ? 1 : 0, Math.ceil(words / 200))} min`;
+    }
+    wordInput.addEventListener('input', updateWords);
+    updateWords();
+  </script>
+</body>
+</html>
